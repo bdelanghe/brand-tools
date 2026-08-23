@@ -1,0 +1,43 @@
+name: ci
+
+# The tools are the product, and there is no build step — so CI is a syntax gate
+# plus the release-workflow fixtures.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Fixture tests over the release workflows. They assert the couplings that
+    # are invisible until a release goes wrong — chief among them that exactly
+    # one workflow is an OIDC npm entry point, which is what npm's one
+    # trusted-publisher slot per package requires (mint#48).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - run: npm test
+
+  tools-parse:
+    # These import @bdelanghe/brand as a PEER, which this repo does not install,
+    # so a syntax gate is what CI can honestly assert here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - run: |
+          set -euo pipefail
+          for t in coverage content a11y meta; do
+            node --check "tools/$t.mjs"
+            echo "ok tools/$t.mjs"
+          done
