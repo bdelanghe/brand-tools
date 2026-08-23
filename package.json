@@ -1,0 +1,34 @@
+{
+  "name": "@bdelanghe/brand-tools",
+  "version": "0.1.0",
+  "description": "Design-system analysis tooling for @bdelanghe/brand — token coverage, content strings, a11y and meta checks.",
+  "license": "MIT",
+  "author": "Robert DeLanghe",
+  "type": "module",
+  "files": [
+    "tools/",
+    "README.md"
+  ],
+  "bin": {
+    "brand-coverage": "tools/coverage.mjs",
+    "brand-content": "tools/content.mjs",
+    "brand-a11y": "tools/a11y.mjs",
+    "brand-meta": "tools/meta.mjs"
+  },
+  "exports": {
+    "./coverage": "./tools/coverage.mjs",
+    "./content": "./tools/content.mjs",
+    "./a11y": "./tools/a11y.mjs",
+    "./meta": "./tools/meta.mjs"
+  },
+  "peerDependencies": {
+    "@bdelanghe/brand": ">=0.1.0"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
