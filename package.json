@@ -21,6 +21,9 @@
     "./a11y": "./tools/a11y.mjs",
     "./meta": "./tools/meta.mjs"
   },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
   "peerDependencies": {
     "@bdelanghe/brand": ">=0.1.0"
   },
