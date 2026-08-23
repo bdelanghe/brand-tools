@@ -239,3 +239,28 @@ test("every mint call site is pinned to the same mint commit", () => {
     `mint pins disagree: ${sites.map((s) => `${s.name}:${s.where}=${s.sha.slice(0, 8)}`).join(", ")}`,
   );
 });
+
+// --- package.json must carry repository.url, or --provenance is rejected -----
+//
+// The first brand-tools bootstrap died here, AFTER npm had built the tarball and
+// signed a provenance statement into the public transparency log:
+//
+//   npm error code E422
+//   Error verifying sigstore provenance bundle: Failed to validate repository
+//   information: package.json: "repository.url" is "", expected to match
+//   "https://github.com/bdelanghe/brand-tools" from provenance
+//
+// npm cross-checks the manifest's repository against the source repo the
+// provenance attests to, so a missing field is not cosmetic metadata — it is a
+// hard publish failure that only surfaces at the very last step, on a path
+// (first publish) that is deliberately hard to rehearse.
+test("package.json declares the repository the provenance will attest", () => {
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  const url = pkg.repository?.url ?? "";
+  assert.ok(url, "repository.url is missing — `npm publish --provenance` fails with E422");
+  assert.match(
+    url,
+    /github\.com\/bdelanghe\/brand-tools(\.git)?$/,
+    `repository.url "${url}" must name this repo, or npm's provenance check rejects the publish`,
+  );
+});
