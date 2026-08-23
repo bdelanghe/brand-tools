@@ -1,12 +1,17 @@
 {
   "name": "@bdelanghe/brand-tools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design-system analysis tooling for @bdelanghe/brand — token coverage, content strings, a11y and meta checks.",
   "license": "MIT",
   "author": "Robert DeLanghe",
   "homepage": "https://github.com/bdelanghe/brand-tools#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/bdelanghe/brand-tools.git" },
-  "bugs": { "url": "https://github.com/bdelanghe/brand-tools/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bdelanghe/brand-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bdelanghe/brand-tools/issues"
+  },
   "type": "module",
   "files": [
     "tools/",
