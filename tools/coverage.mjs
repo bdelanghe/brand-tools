@@ -14,7 +14,7 @@
 //   --check   exit non-zero if any surface has usage-gate violations (CI gate)
 //   --comp    a Claude Design export (html) to check colors against tokens (hybrid)
 //   surfaceDir  one or more dirs to scan (default: this repo's css/ + design/)
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { join, relative, basename, dirname } from "node:path";
 
 import { brandRoot } from "./brand-root.mjs";
@@ -24,7 +24,14 @@ const COLORS = args.includes("--colors"); // gate only raw colours (layout px is
 const JSON_OUT = args.includes("--json");
 const compIdx = args.indexOf("--comp");
 const compFile = compIdx !== -1 ? args[compIdx + 1] : null;
-const surfaceArgs = args.filter((a, i) => !a.startsWith("--") && i !== compIdx + 1);
+const surfaceArgs = args.filter((a, i) => !a.startsWith("--") && (compIdx === -1 || i !== compIdx + 1));
+// A surface that is not there has nothing to flag, so the gate would pass on it.
+for (const dir of surfaceArgs) {
+  if (!(await stat(dir).catch(() => null))?.isDirectory()) {
+    console.error(`✗ surface is not a directory: ${dir}`);
+    process.exit(2);
+  }
+}
 
 // ---- the contract: parse the generated tokens.css (authoritative var→value) ----
 const tokensCssPath = join(brandRoot, "tokens", "tokens.css");
