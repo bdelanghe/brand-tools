@@ -28,7 +28,8 @@ const cap = (re, s) => (s.match(re) || [, null])[1];
 
 function checkHtml(src) {
   const title = cap(/<title>([^<]*)<\/title>/i, src);
-  const desc = cap(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i, src);
+  // The lookahead finds the name, so content may stand before it or after it.
+  const desc = cap(/<meta(?=[^>]+name=["']description["'])[^>]*?[\s"']content=["']([^"']*)["']/i, src);
   const h1s = (src.match(/<h1[\s>]/gi) || []).length;
   const imgs = src.match(/<img\b[^>]*>/gi) || [];
   const imgsNoAlt = imgs.filter((t) => !/\balt=/i.test(t)).length;
@@ -81,7 +82,12 @@ for (const dir of dirs) {
   surfaces.push({ dir: basename(dir), llms, pages });
 }
 
-let failures = 0;
+const missing = (p) => Object.keys(p.checks).filter((k) => !p.checks[k]);
+const missingRequired = (p) => missing(p).filter((k) => requiredFor(p.file).has(k));
+
+// Counted apart from the printing, so --check means the same with --json.
+const failures = surfaces.flatMap((s) => s.pages).flatMap(missingRequired).length;
+
 if (JSON_OUT) {
   console.log(JSON.stringify(surfaces, null, 2));
 } else {
@@ -89,15 +95,13 @@ if (JSON_OUT) {
   for (const s of surfaces) {
     console.log(`\n  ${s.dir}   llms.txt ${s.llms ? "✓" : "✗ (add /llms.txt)"}`);
     for (const p of s.pages) {
-      const miss = Object.entries(p.checks).filter(([, v]) => !v).map(([k]) => k);
-      const req = requiredFor(p.file);
-      const reqMiss = miss.filter((k) => req.has(k));
+      const miss = missing(p);
       const n = Object.keys(p.checks).length, ok = n - miss.length;
-      console.log(`     ${reqMiss.length ? "✗" : "✓"} ${p.file}  ${ok}/${n}` + (miss.length ? `  missing: ${miss.join(", ")}` : ""));
-      failures += reqMiss.length;
+      console.log(`     ${missingRequired(p).length ? "✗" : "✓"} ${p.file}  ${ok}/${n}` + (miss.length ? `  missing: ${miss.join(", ")}` : ""));
     }
   }
   console.log("");
 }
 
-if (CHECK && failures) { console.error(`✗ meta: ${failures} required tag(s) missing`); process.exit(1); }
+// exitCode, not exit(): on some systems exit() cuts off a long report in a pipe.
+if (CHECK && failures) { console.error(`✗ meta: ${failures} required tag(s) missing`); process.exitCode = 1; }
