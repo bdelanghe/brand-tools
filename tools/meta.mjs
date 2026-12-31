@@ -28,7 +28,8 @@ const cap = (re, s) => (s.match(re) || [, null])[1];
 
 function checkHtml(src) {
   const title = cap(/<title>([^<]*)<\/title>/i, src);
-  const desc = cap(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i, src);
+  // The lookahead finds the name, so content may stand before it or after it.
+  const desc = cap(/<meta(?=[^>]+name=["']description["'])[^>]*?[\s"']content=["']([^"']*)["']/i, src);
   const h1s = (src.match(/<h1[\s>]/gi) || []).length;
   const imgs = src.match(/<img\b[^>]*>/gi) || [];
   const imgsNoAlt = imgs.filter((t) => !/\balt=/i.test(t)).length;

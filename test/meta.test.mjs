@@ -43,6 +43,14 @@ test("--check fails on a missing required tag, with and without --json", (t) => 
   }
 });
 
+test("a description counts with its attributes in either order", (t) => {
+  const swapped = GOOD.replace(DESCRIPTION, '<meta content="A made-up page." name="description">');
+  assert.equal(meta(t, swapped, "--check").status, 0, "content before name is the same tag");
+
+  const without = meta(t, GOOD.replace(DESCRIPTION, ""), "--check");
+  assert.equal(without.status, 1, "another tag's content must not count as the description");
+});
+
 test("--check --json still prints the whole report when it fails", (t) => {
   const run = meta(t, GOOD.replace(TITLE, ""), "--check", "--json");
   assert.equal(JSON.parse(run.stdout)[0].pages[0].checks.title, false);
