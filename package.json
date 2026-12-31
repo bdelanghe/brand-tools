@@ -15,7 +15,8 @@
   "type": "module",
   "files": [
     "tools/",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "bin": {
     "brand-coverage": "tools/coverage.mjs",
